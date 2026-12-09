@@ -34,11 +34,12 @@ const FIRST_WORKFLOW = 'needs-copy';
  * Kept beside the messages, keyed exactly as they are, so whoever adds a key
  * adds its limit in the same place. A key with no entry simply has no limit to
  * show, and the panel draws a dash.
+ *
+ * A whole number, not text: `config.ts` names this Field as the translation's
+ * length limit, and the panel counts against it.
  */
-const charLimitOf = (key: string): string | undefined => {
-  const limit = (limits as Partial<Record<string, number>>)[key];
-  return limit === undefined ? undefined : `${limit} characters`;
-};
+const charLimitOf = (key: string): number | undefined =>
+  (limits as Partial<Record<string, number>>)[key];
 // One document per (key, url).
 type UsageDoc = {key: string; url: string; title?: string; count: number; lastSeen: Date};
 
