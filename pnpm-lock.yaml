@@ -217,8 +217,8 @@ importers:
   apps/next-intl-extracted:
     dependencies:
       '@intl-tms/core':
-        specifier: link:../../../core
-        version: link:../../../core
+        specifier: 0.3.2
+        version: 0.3.2
       mongodb:
         specifier: ^7.10.0
         version: 7.10.0
@@ -275,8 +275,8 @@ importers:
   apps/web:
     dependencies:
       '@intl-tms/core':
-        specifier: 0.3.1
-        version: 0.3.1
+        specifier: 0.3.2
+        version: 0.3.2
       mongodb:
         specifier: ^7.10.0
         version: 7.10.0
@@ -994,8 +994,8 @@ packages:
       '@types/node':
         optional: true
 
-  '@intl-tms/core@0.3.1':
-    resolution: {integrity: sha512-06aVQipAdayeOUmbMsiW/4Dp9Hk+us+DATM7SUbN9P8MMpRGLr1AFfGEgT2JblvxQHGiTwpRhQDyVcgJvhrYJA==}
+  '@intl-tms/core@0.3.2':
+    resolution: {integrity: sha512-tQk7d21qWjI79+zyce8EInhBpPqPD71pfM8emx3F340ZspPMPwrTT6HNQ/i8qodq/osEmV9BoyJXX64L+tK3Ag==}
 
   '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0':
     resolution: {integrity: sha512-qvsTEwEFefhdirGOPnu9Wp6ChfIwy2dBCRuETU3uE+4cC+PFoxMSiiEhxk4lOluA34eARHA0OxqsEUYDqRMgeQ==}
@@ -4730,7 +4730,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.19.1
 
-  '@intl-tms/core@0.3.1': {}
+  '@intl-tms/core@0.3.2': {}
 
   '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@5.9.3)(vite@8.3.4(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0))':
     dependencies:
