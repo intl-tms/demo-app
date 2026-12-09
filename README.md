@@ -1,7 +1,6 @@
 # demo-app
 
 > [!WARNING]
-> **Under active development. Do not use in production.**
 > The demo app's sign-in is **not authentication**: its stand-in identity
 > provider lets anyone pick any demo account, with no password. The session,
 > the Editor role check and the Core's check are real; only the provider is

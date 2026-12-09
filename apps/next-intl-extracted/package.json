@@ -12,8 +12,8 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@intl-tms/core": "link:../../../core",
-    "mongodb": "^7.7.0",
+    "@intl-tms/core": "0.3.2",
+    "mongodb": "^7.10.0",
     "next": "16.4.6",
     "next-intl": "^4.14.9",
     "react": "19.3.0",
