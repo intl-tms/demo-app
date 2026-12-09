@@ -1,0 +1,10 @@
+{
+  "home.title": "Hello world!",
+  "home.description": "This page is translated with <b>react-intl</b>. You are reading it in {language}.",
+  "home.locales": "{count, plural, one {# language} other {# languages}} to choose from",
+  "localeSwitcher.label": "Change language",
+  "localeSwitcher.locales.en": "English",
+  "localeSwitcher.locales.da": "Danish",
+  "shared.cancel": "Cancel",
+  "shared.ok": "OK"
+}

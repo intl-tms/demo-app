@@ -14,6 +14,14 @@ the Extension editing it.
 Internationalization is done by [next-intl](https://next-intl.dev). The app to
 run is `apps/web`: English and Danish, storing edits in MongoDB.
 
+Intl TMS is not tied to next-intl. Two more apps run the same integration over
+other message setups:
+
+| App | Messages |
+| --- | --- |
+| `apps/next-intl-extracted` | next-intl's `useExtracted`: messages extracted from the code, with hashed keys. |
+| `apps/react-intl-app` | [react-intl](https://formatjs.github.io/docs/react-intl/) (FormatJS): flat dotted ids, `IntlProvider` and `react-intl/server`. Its tests run marked messages through react-intl. See [its README](./apps/react-intl-app/README.md). |
+
 It is one example of an integration, not the reference for one. Its storage
 choice and the way it reads saved values are its own. To integrate your own
 website, follow the
@@ -127,7 +135,7 @@ In `apps/web/src/`:
 
 ## Storybook
 
-`apps/web` and `apps/next-intl-extracted` each have a Storybook, with the
+`apps/web`, `apps/next-intl-extracted` and `apps/react-intl-app` each have a Storybook, with the
 `@intl-tms/core/storybook` addon set up so translations can be edited on a
 story.
 
@@ -136,8 +144,8 @@ pnpm --filter web dev          # the app: Storybook saves through its /api/tms e
 pnpm --filter web storybook    # http://localhost:6006
 ```
 
-Use `--filter next-intl-extracted` for the other app. Both use port 3000 and
-6006, so run one app at a time.
+Use `--filter next-intl-extracted` or `--filter react-intl-app` for the other
+apps. They use port 3000 and 6006, so run one app at a time.
 
 In Storybook's toolbar choose **Edit translations: on**. In `apps/web` the
 panel then asks you to sign in: press **Sign in**, pick a demo account in the

@@ -1,0 +1,10 @@
+{
+  "home.title": "Hej verden!",
+  "home.description": "Denne side er oversat med <b>react-intl</b>. Du læser den på {language}.",
+  "home.locales": "{count, plural, one {# sprog} other {# sprog}} at vælge imellem",
+  "localeSwitcher.label": "Skift sprog",
+  "localeSwitcher.locales.en": "Engelsk",
+  "localeSwitcher.locales.da": "Dansk",
+  "shared.cancel": "Annuller",
+  "shared.ok": "OK"
+}
