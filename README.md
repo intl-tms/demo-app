@@ -6,7 +6,7 @@
 > the Editor role check and the Core's check are real; only the provider is
 > fake. Run it locally only.
 
-A Next.js website that integrates [Intl TMS](https://intl-tms.github.io/docs/),
+A Next.js website that integrates [Intl TMS](https://intl-tms.github.io/),
 so you can see in-context translation editing working end to end: a website
 that marks its text, the endpoints that save an edit, a storage adapter, and
 the Extension editing it.
@@ -17,7 +17,7 @@ run is `apps/web`: English and Danish, storing edits in MongoDB.
 It is one example of an integration, not the reference for one. Its storage
 choice and the way it reads saved values are its own. To integrate your own
 website, follow the
-[getting started guide](https://intl-tms.github.io/docs/developers/getting-started).
+[getting started guide](https://intl-tms.github.io/developers/getting-started).
 
 ## Running it
 
@@ -108,7 +108,7 @@ how it started and ends every session.
    The stored row records who changed it (`changedBy`, `changedAt`).
 
 The rest is in the
-[Editor guide](https://intl-tms.github.io/docs/editors/editing).
+[Editor guide](https://intl-tms.github.io/editors/editing).
 
 ## Where the integration lives
 
