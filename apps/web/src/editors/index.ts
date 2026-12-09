@@ -1,29 +1,40 @@
-// The demo's one identity provider, session store and editing switch. Kept on
-// the global object so the pages and the route handler, which Next.js bundles
-// separately, and a development reload all share the same ones.
+// The demo's one identity provider, session store, pairing store and editing
+// switch. Kept on the global object so the pages and the route handler, which
+// Next.js bundles separately, and a development reload all share the same ones.
+//
+// The pairing itself is not kept there: the handler only accepts a pairing made
+// by its own copy of @intl-tms/core, and each bundle (and each reload) has its
+// own. So every module builds its pairing over the shared store, which holds
+// all of its state.
 
 import {createEditorCheck} from './check';
 import {createIdentityProvider, type StandInProvider} from './identity-provider';
-import {createEditorPairing, type EditorPairing} from './pairing';
-import {createEditorSessions, type EditorSessions} from './sessions';
+import {createMemoryPairingStore, type MemoryPairingStore} from '@intl-tms/core';
+import {createEditorPairing} from './pairing';
+import {createEditorSessions, type EditorSessions, type EditorUser} from './sessions';
 import {editingEnabled} from '@/tms/config';
 
-type Shared = {provider: StandInProvider; sessions: EditorSessions; pairing: EditorPairing; editing: {on: boolean}};
+type Shared = {
+  provider: StandInProvider;
+  sessions: EditorSessions;
+  pairingStore: MemoryPairingStore<EditorUser>;
+  editing: {on: boolean};
+};
 
 const global = globalThis as {tmsEditors?: Shared};
 
 function shared(): Shared {
-  if (!global.tmsEditors) {
+  if (!global.tmsEditors?.pairingStore) {
     const provider = createIdentityProvider();
     const sessions = createEditorSessions({provider});
-    global.tmsEditors = {provider, sessions, pairing: createEditorPairing({provider, sessions}), editing: {on: true}};
+    global.tmsEditors = {provider, sessions, pairingStore: createMemoryPairingStore<EditorUser>(), editing: {on: true}};
   }
   return global.tmsEditors;
 }
 
 export const provider = shared().provider;
 export const sessions = shared().sessions;
-export const pairing = shared().pairing;
+export const pairing = createEditorPairing({provider, sessions, store: shared().pairingStore});
 
 /** Ends every session and every Storybook sign-in of one account: the emergency stop for one Editor. */
 export async function endAllOf(accountId: string) {

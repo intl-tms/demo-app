@@ -9,6 +9,9 @@ import {keyOf} from './bundled';
 // read: a visitor who sets the Toggle gets the page as everyone else does.
 export async function isEditingSession() {
   if (!editingSwitch.isOn()) return false;
+  // The session check reads the clock, which Next.js refuses while
+  // prerendering the shell, even with the headers known.
+  await connection();
   const request = new Request(process.env.SITE_URL ?? 'http://localhost:3000', {headers: await headers()});
   return isEditingRequest(request, authorize);
 }

@@ -5,18 +5,23 @@
 // three things only the website knows: where its sign-in page is, who is
 // signed in on a request, and how to check that account again.
 
-import {createMemoryPairingStore, createPairing} from '@intl-tms/core';
+import {createMemoryPairingStore, createPairing, type MemoryPairingStore} from '@intl-tms/core';
 import type {StandInProvider} from './identity-provider';
 import {cookieFrom, EDITOR_SESSION_COOKIE, RECHECK_INTERVAL_MS, type EditorSessions, type EditorUser} from './sessions';
 
 /** The Editors' sign-in page. */
 const SIGN_IN_PATH = '/editors/sign-in';
 
-export function createEditorPairing(options: {provider: StandInProvider; sessions: EditorSessions; now?: () => number}) {
+export function createEditorPairing(options: {
+  provider: StandInProvider;
+  sessions: EditorSessions;
+  store?: MemoryPairingStore<EditorUser>;
+  now?: () => number;
+}) {
   const {provider, sessions} = options;
   // A real website keeps the records in its database, so they survive a
   // restart and are shared between servers.
-  const store = createMemoryPairingStore<EditorUser>();
+  const store = options.store ?? createMemoryPairingStore<EditorUser>();
   const pairing = createPairing<EditorUser>({
     store,
     // The sign-in page sends the Editor back to the pop-up afterwards.
