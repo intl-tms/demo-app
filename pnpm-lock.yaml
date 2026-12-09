@@ -217,8 +217,8 @@ importers:
   apps/next-intl-extracted:
     dependencies:
       '@intl-tms/core':
-        specifier: 0.3.1
-        version: 0.3.1
+        specifier: link:../../../core
+        version: link:../../../core
       mongodb:
         specifier: ^7.7.0
         version: 7.7.0
