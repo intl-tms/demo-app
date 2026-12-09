@@ -1,5 +1,6 @@
 import {cookies} from 'next/headers';
 import Link from 'next/link';
+import {connection} from 'next/server';
 import type {ReactNode} from 'react';
 import {sessions} from '@/editors';
 import {EDITOR_ROLE} from '@/editors/identity-provider';
@@ -31,6 +32,9 @@ export function Nav() {
 
 /** Who is signed in to the login for Editors in this browser. */
 export async function CurrentEditor() {
+  // Looking up a session reads the clock (its lifetime, its re-check), which
+  // Next.js refuses while prerendering the shell, even with the cookie known.
+  await connection();
   const user = await sessions.user((await cookies()).get(EDITOR_SESSION_COOKIE)?.value);
   if (!user) return <p className="text-sm">Not signed in.</p>;
   return (
