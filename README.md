@@ -156,10 +156,11 @@ Storybook published on another site would, through a pop-up on the app's
 login, even though it runs on the same computer. Then hold Alt and click an
 outlined text.
 
-The panel's **History** section, under **Used on**, lists every saved version
-of the translation from the `revisions` collection, with who saved it and
-when. **Restore** puts one back into the draft; **Save all** stores it. The
-Extension does not show History yet.
+A line under the key says when the translation last changed and who saved it,
+from the `revisions` collection. Click it to see every saved version in a sheet
+over the panel, filter it by language, and see what each would change.
+**Restore** puts one back into the draft; **Save all** stores it. The Extension
+(0.7.0 and later) shows the same.
 
 The addon is configured in `.storybook/preview.tsx`, and the panel's sign-in
 area is drawn by the demo's own React view, `.storybook/sign-in-view.tsx`. The
