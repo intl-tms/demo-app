@@ -1,7 +1,9 @@
-import {MongoClient, type Db} from 'mongodb';
+import {MongoClient, ObjectId, type Db, type Filter} from 'mongodb';
 import {
   isEmptyPatch,
   writePatch,
+  type HistoryQuery,
+  type HistorySource,
   type StorageAdapter,
   type Usage
 } from '@intl-tms/core';
@@ -21,6 +23,19 @@ type TranslationDoc = {
   value: string;
   workflow?: 'needs-copy' | 'legal' | 'signed' | '';
   glossary?: string;
+};
+
+// One document per saved change: the row's writable columns as they were after
+// it, and who saved it. Never updated or deleted. The Core keeps no history;
+// this collection is the demo's choice.
+type RevisionDoc = {
+  _id?: ObjectId;
+  key: string;
+  locale: Locale;
+  value: string;
+  fields: {workflow?: string; glossary?: string};
+  changedBy?: {id: string; name?: string};
+  changedAt: Date;
 };
 
 /** Where the Workflow of existing content starts, so a required Field is never empty on arrival. */
@@ -55,7 +70,10 @@ async function connect() {
   await Promise.all([
     db.collection('translations').createIndex({key: 1, locale: 1}, {unique: true}),
     db.collection('translations').createIndex({locale: 1}),
-    db.collection('usage').createIndex({key: 1, url: 1}, {unique: true})
+    db.collection('usage').createIndex({key: 1, url: 1}, {unique: true}),
+    // A key's history is read newest first, one page at a time.
+    db.collection('revisions').createIndex({key: 1, _id: -1}),
+    db.collection('revisions').createIndex({key: 1, locale: 1, _id: -1})
   ]);
   return db;
 }
@@ -71,6 +89,7 @@ function db() {
 
 const translations = async () => (await db()).collection<TranslationDoc>('translations');
 const usage = async () => (await db()).collection<UsageDoc>('usage');
+const revisions = async () => (await db()).collection<RevisionDoc>('revisions');
 
 export const adapter: StorageAdapter<Config> = {
   async getValues(key) {
@@ -104,16 +123,33 @@ export const adapter: StorageAdapter<Config> = {
     );
   },
 
-  async saveValue(key, write) {
+  async saveValue(key, write, context) {
     const patch = writePatch(write);
     if (isEmptyPatch(patch)) return;
-    await (await translations()).updateOne(
+    const row = await (await translations()).findOneAndUpdate(
       {key, locale: write.locale},
       // A new row starts with an empty value; Mongo rejects a path that is in
       // both operators.
       {$set: patch, ...('value' in patch ? {} : {$setOnInsert: {value: ''}})},
-      {upsert: true}
+      {upsert: true, returnDocument: 'after', projection: {_id: 0, value: 1, workflow: 1, glossary: 1}}
     );
+    // History records the merged row, not the patch, so every revision can be
+    // restored on its own. Not in a transaction: those need a replica set, and
+    // a demo that loses a revision when the process dies mid-save is fine. A
+    // website that must never lose one writes both in a transaction.
+    await (await revisions()).insertOne({
+      key,
+      locale: write.locale,
+      value: row?.value ?? '',
+      fields: {
+        ...(row?.workflow === undefined ? {} : {workflow: row.workflow}),
+        ...(row?.glossary === undefined ? {} : {glossary: row.glossary})
+      },
+      // Who the authorization check said the Editor is: the Core passes it on
+      // and records nothing itself.
+      ...(context?.identity ? {changedBy: context.identity} : {}),
+      changedAt: new Date()
+    });
   },
 
   async getUsage(key) {
@@ -150,4 +186,39 @@ export async function getLocaleValues(locale: string) {
     .find({locale: locale as Locale}, {projection: {_id: 0, key: 1, value: 1}})
     .toArray();
   return new Map(docs.map((doc) => [doc.key, doc.value]));
+}
+
+/** How many revisions one page of history holds. */
+export const HISTORY_PAGE_SIZE = 20;
+
+/**
+ * One page of a key's history, newest first, for `createHandler`'s `history`
+ * hook. The cursor is the id of the last revision on the previous page.
+ */
+export async function getHistory(key: string, {locale, cursor}: HistoryQuery): Promise<HistorySource> {
+  // A cursor this function never gave out ends the list rather than restarting it.
+  if (cursor !== undefined && !ObjectId.isValid(cursor)) return {entries: []};
+  const filter: Filter<RevisionDoc> = {
+    key,
+    ...(locale === undefined ? {} : {locale: locale as Locale}),
+    ...(cursor === undefined ? {} : {_id: {$lt: new ObjectId(cursor)}})
+  };
+  // One more than a page says whether there is another page.
+  const docs = await (await revisions())
+    .find(filter)
+    .sort({_id: -1})
+    .limit(HISTORY_PAGE_SIZE + 1)
+    .toArray();
+  const page = docs.slice(0, HISTORY_PAGE_SIZE);
+  return {
+    entries: page.map((doc) => ({
+      id: doc._id.toHexString(),
+      locale: doc.locale,
+      value: doc.value,
+      fields: doc.fields,
+      at: doc.changedAt,
+      by: doc.changedBy
+    })),
+    next: docs.length > HISTORY_PAGE_SIZE ? page.at(-1)!._id.toHexString() : undefined
+  };
 }

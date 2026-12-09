@@ -105,7 +105,8 @@ how it started and ends every session.
 3. Click **On** and allow access when Chrome asks.
 4. If you are not signed in, the Extension says so and offers **Sign in**.
 5. Hold **Alt** and click any outlined text, change it, and click **Save all**.
-   The stored row records who changed it (`changedBy`, `changedAt`).
+   The stored row records who changed it (`changedBy`, `changedAt`), and
+   every save also keeps a revision in the `revisions` collection.
 
 The rest is in the
 [Editor guide](https://intl-tms.github.io/editors/editing).
@@ -118,7 +119,8 @@ In `apps/web/src/`:
 | --- | --- |
 | `tms/config.ts` | `resolveConfig` with the next-intl locales, and the `editingEnabled` deployment switch. |
 | `tms/messages.ts` | Marks a page only for a signed-in Editor (`isEditingRequest`), overlays stored values on the bundled messages, and calls `markCatalog`. |
-| `tms/adapter.ts` | The MongoDB storage adapter. It stores who made each change. |
+| `tms/adapter.ts` | The MongoDB storage adapter. It stores who made each change, and keeps every save as a revision. `getHistory` reads them back a page at a time for `createHandler`'s `history` hook. |
+| `tms/history.test.ts` | The history against a real MongoDB, in a database it drops afterwards. Skipped unless `MONGODB_URI` is set: `MONGODB_URI=mongodb://localhost:27017 pnpm --filter web test`. |
 | `editors/identity-provider.ts` | The stand-in identity provider: the only fake part. Replace it with a real provider. |
 | `editors/sessions.ts` | The Editors' session: its own cookie, kept in a store, 10 hours at most, re-checked with the provider. |
 | `editors/check.ts` | The `authorize` check: `sessionCheck` over Storybook's editing token or that session, the Editor role and the editing switch. |
@@ -127,7 +129,7 @@ In `apps/web/src/`:
 | `app/editors/` | The sign-in page and the access page. |
 | `tms/bundled.ts` | Looks up a key's bundled message so the panel edits the real pattern. |
 | `i18n/request.ts` | Hands next-intl marked messages during an editing session, plain ones otherwise. |
-| `app/api/tms/[...path]/route.ts` | Mounts `createHandler`. |
+| `app/api/tms/[...path]/route.ts` | Mounts `createHandler`, with `history: getHistory`. |
 
 > **Demo sign-in.** Only `editors/identity-provider.ts` and the sign-in page's
 > buttons are fake. Replace them with your organisation's identity provider
@@ -153,6 +155,11 @@ pop-up, and the pop-up closes by itself. Storybook signs in the way a
 Storybook published on another site would, through a pop-up on the app's
 login, even though it runs on the same computer. Then hold Alt and click an
 outlined text.
+
+The panel's **History** section, under **Used on**, lists every saved version
+of the translation from the `revisions` collection, with who saved it and
+when. **Restore** puts one back into the draft; **Save all** stores it. The
+Extension does not show History yet.
 
 The addon is configured in `.storybook/preview.tsx`, and the panel's sign-in
 area is drawn by the demo's own React view, `.storybook/sign-in-view.tsx`. The
