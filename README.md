@@ -64,7 +64,8 @@ Open `http://localhost:3000`.
 | `MONGODB_DB` | `intl-tms` | The database name. |
 | `SITE_URL` | `http://localhost:3000` | The origin the endpoints are published under. |
 | `TMS_EDITING` | off | Set to `1` to enable editing outside `next dev`. Editing is always on in development. |
-| `STORYBOOK_URL` | `http://localhost:6006` | Storybook's origin, allowed to call the endpoints. |
+| `STORYBOOK_URL` | `http://localhost:6006` in development, none elsewhere | Storybook's origin, allowed to call the endpoints and to sign in through the pairing pop-up. Without one, there is no pairing. |
+| `DEMO_ACCESS_PAGE` | off | Set to `1` to use the access page outside `next dev`. It lets anyone change any account. |
 
 ### 3. Build and load the Extension
 

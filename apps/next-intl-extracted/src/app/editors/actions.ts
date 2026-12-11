@@ -6,19 +6,13 @@ import {redirect} from 'next/navigation';
 import {EDITOR_ROLE} from '@/editors/identity-provider';
 import {EDITOR_SESSION_COOKIE} from '@/editors/sessions';
 import {editingSwitch, endAllOf, pairing, provider, sessions} from '@/editors';
+import {accessPageAllowed} from '@/editors/access';
+import {safeReturn} from '@/editors/return-path';
 
 const secure = (process.env.SITE_URL ?? 'http://localhost:3000').startsWith('https:');
 
 async function currentSessionId() {
   return (await cookies()).get(EDITOR_SESSION_COOKIE)?.value;
-}
-
-/**
- * Where to go after signing in: Storybook's sign-in pop-up, when it sent the
- * Editor here. Only a path on this website, never another site.
- */
-function safeReturn(returnTo: string | undefined) {
-  return returnTo !== undefined && returnTo.startsWith('/') && !returnTo.startsWith('//') && !returnTo.includes('\\') ? returnTo : undefined;
 }
 
 /** Signs in as a demo account. A real provider's sign-in replaces only this choice of account. */
@@ -58,14 +52,22 @@ export async function endMySessionNow() {
 }
 
 // What the IT department does in the identity provider. These change no
-// cookie, so each asks for the page to be drawn again.
+// cookie, so each asks for the page to be drawn again. A server action can be
+// called by anyone who can reach the website, whatever the page shows, so each
+// checks for itself. A real website checks an administrator's sign-in here.
+
+function requireAccessPage() {
+  if (!accessPageAllowed()) throw new Error('The demo access page is off: run in development, or set DEMO_ACCESS_PAGE=1.');
+}
 
 export async function setEditorRole(accountId: string, held: boolean) {
+  requireAccessPage();
   provider.setRole(accountId, EDITOR_ROLE, held);
   refresh();
 }
 
 export async function setAccountDisabled(accountId: string, disabled: boolean) {
+  requireAccessPage();
   provider.setDisabled(accountId, disabled);
   refresh();
 }
@@ -73,11 +75,13 @@ export async function setAccountDisabled(accountId: string, disabled: boolean) {
 // The emergency stop.
 
 export async function endSessionsOf(accountId: string) {
+  requireAccessPage();
   await endAllOf(accountId);
   refresh();
 }
 
 export async function setEditing(on: boolean) {
+  requireAccessPage();
   editingSwitch.set(on);
   refresh();
 }

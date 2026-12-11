@@ -1,6 +1,7 @@
 import {connection} from 'next/server';
 import {Suspense} from 'react';
 import {editingSwitch, pairing, provider, sessions} from '@/editors';
+import {accessPageAllowed} from '@/editors/access';
 import {EDITOR_ROLE} from '@/editors/identity-provider';
 import {RECHECK_INTERVAL_MS} from '@/editors/sessions';
 import {endMySessionNow, endSessionsOf, setAccountDisabled, setEditing, setEditorRole} from '../actions';
@@ -25,6 +26,14 @@ export default function AccessPage() {
 async function Access() {
   // The accounts and the switch live in memory: read them on every request.
   await connection();
+  if (!accessPageAllowed()) {
+    return (
+      <p className="text-sm">
+        The access page is off here. It works in development, or with <code>DEMO_ACCESS_PAGE=1</code>: it lets anyone
+        change any account.
+      </p>
+    );
+  }
   const minutes = RECHECK_INTERVAL_MS / 60_000;
   return (
     <>
