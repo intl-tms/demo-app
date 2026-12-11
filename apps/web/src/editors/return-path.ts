@@ -9,11 +9,14 @@ const BASE = 'http://return.invalid';
  * an address and reads a backslash as a slash, so "/\t/evil.example" is
  * "//evil.example" to it: any of them, or any space or control character,
  * refuses the address outright, and what is left must stay on this website.
+ * The path is checked again after the URL parser has resolved "." and ".."
+ * segments: "/.//evil.example" resolves to "//evil.example", which a browser
+ * reads as another site.
  */
 export function safeReturn(returnTo: string | undefined): string | undefined {
   if (returnTo === undefined || !returnTo.startsWith('/') || returnTo.startsWith('//')) return undefined;
   if (/[\u0000- \u007f\\]/.test(returnTo)) return undefined;
   const url = new URL(returnTo, BASE);
-  if (url.origin !== BASE) return undefined;
+  if (url.origin !== BASE || url.pathname.startsWith('//')) return undefined;
   return `${url.pathname}${url.search}${url.hash}`;
 }

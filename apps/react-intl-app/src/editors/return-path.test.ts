@@ -23,7 +23,11 @@ describe('where signing in returns to', () => {
     ['a carriage return', '/\r/evil.example/'],
     ['a leading space', ' /evil'],
     ['a script', 'javascript:alert(1)'],
-    ['a relative path', 'pricing']
+    ['a relative path', 'pricing'],
+    ['a dot segment that leaves "//" behind', '/.//evil.example/'],
+    ['a parent segment that leaves "//" behind', '/..//evil.example/'],
+    ['an encoded dot segment that leaves "//" behind', '/%2e//evil.example/'],
+    ['dot segments deeper in the path', '/a/..//evil.example/']
   ])('refuses %s', (_name, returnTo) => {
     expect(safeReturn(returnTo)).toBeUndefined();
   });
